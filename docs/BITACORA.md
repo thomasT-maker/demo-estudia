@@ -13,7 +13,7 @@ Fecha: 5 de diciembre de 2026. Las horas son de Colombia (UTC−5).
 | 1 · Supabase | Tabla `eventos` con reglas, RLS y 20 filas de ejemplo | ✓ |
 | 2 · Render | API en `https://demo-estudia.onrender.com`, conectada a la base | ✓ |
 | 3 · Vercel | Web en `https://demo-estudia.vercel.app`, CORS cerrado | ✓ |
-| 4 · GitHub Actions | Pipeline en verde que despliega; lo rompimos y frenó el despliegue | En curso: falta arreglar y volver a verde |
+| 4 · GitHub Actions | Pipeline en verde que despliega; lo rompimos, frenó el despliegue y lo arreglamos | ✓ |
 
 ## Lo que hicimos, paso a paso
 
@@ -62,7 +62,12 @@ Fecha: 5 de diciembre de 2026. Las horas son de Colombia (UTC−5).
    - Desplegar en Render ⚪ **skipped**: no se desplegó.
    - `/salud` siguió en `"version":"69a8388"`: la versión buena siguió en línea.
    - Un `POST /api/registros` vacío a la API en línea siguió respondiendo **HTTP 400** con los 7 campos obligatorios.
-5. **Pendiente:** devolver `return errores;` y comprobar que el pipeline vuelve a verde y despliega.
+5. Subimos el README y esta bitácora con la validación todavía rota (commit `1d11002`). El pipeline volvió a fallar y **tampoco desplegó** ([ejecución 47542022497](https://github.com/thomasT-maker/demo-estudia/actions/runs/47542022497)). Así comprobamos que todo push, incluso uno de documentación, pasa por las pruebas.
+6. **La arreglamos** (commit `f93b77b`): devolvimos `return errores;` en la línea 41. Resultado: [ejecución 47542249421](https://github.com/thomasT-maker/demo-estudia/actions/runs/47542249421).
+   - Pruebas de la API ✅: **24 de 24**.
+   - Desplegar en Render ✅.
+   - `/salud` mostró `"version":"f93b77b"`, `"baseDeDatos":"conectada"` y CORS cerrado a Vercel.
+   - Un `POST /api/registros` vacío responde **HTTP 400**: la validación funciona en línea.
 
 ## Incidentes: lo que se rompió y cómo lo arreglamos
 
@@ -106,3 +111,9 @@ Fecha: 5 de diciembre de 2026. Las horas son de Colombia (UTC−5).
 | Supabase | Proyecto `zyzptzbxramyikrskkhg`, West US (Oregon) |
 | Variante | `eventos` |
 | Secretos | `DATABASE_URL` (solo en Render) y `RENDER_DEPLOY_HOOK` (solo en GitHub). **Nunca en el repo** |
+
+## Lo que aprendimos
+
+- **El pipeline protege producción:** con la validación rota, la versión buena siguió en línea porque Render solo despliega cuando GitHub Actions lo ordena.
+- **La mayoría de los errores fueron de configuración, no de código:** un espacio en `"web "`, una letra que faltaba en `ci.ym` y un SQL corrido dos veces.
+- **Cada capa tiene su forma de comprobarse:** `/salud` para la API y la base de datos, las tres luces en la web y la pestaña Actions para el pipeline.

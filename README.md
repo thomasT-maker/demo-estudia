@@ -43,7 +43,7 @@ Reglas del negocio:
 | 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
 | 2 · API (Render) | ✓ Lista | [Ver abajo](#misión-2--api) |
 | 3 · Web (Vercel) | ✓ Lista | [Ver abajo](#misión-3--web) |
-| 4 · CI (GitHub Actions) | En curso (4 de 5): falta arreglar y volver a verde | [Ver abajo](#misión-4--ci) |
+| 4 · CI (GitHub Actions) | ✓ Lista (5 de 5) | [Ver abajo](#misión-4--ci) |
 
 ### Misión 1 · Base de datos
 
@@ -138,14 +138,18 @@ Flujo: **push → pruebas → solo si pasan, GitHub llama el deploy hook → Ren
 - [x] Apagamos Auto-Deploy en Render.
 - [x] Nuestro pipeline quedó en verde y desplegó.
 - [x] Rompimos la app y el pipeline frenó el despliegue.
-- [ ] La arreglamos y volvió a verde.
+- [x] La arreglamos y volvió a verde.
 
 | Ejecución | Commit | Pruebas de la API | Desplegar en Render | `/salud` → `version` |
 |---|---|---|---|---|
 | [47541372972](https://github.com/thomasT-maker/demo-estudia/actions/runs/47541372972) | `69a8388` | ✅ 24 de 24 | ✅ desplegó | `69a8388` |
 | [47541790829](https://github.com/thomasT-maker/demo-estudia/actions/runs/47541790829) | `6d82170` (validación rota a propósito) | ❌ 9 pasan, 15 fallan | ⚪ skipped | sigue en `69a8388` |
+| [47542022497](https://github.com/thomasT-maker/demo-estudia/actions/runs/47542022497) | `1d11002` (solo docs, con la validación aún rota) | ❌ 9 pasan, 15 fallan | ⚪ skipped | sigue en `69a8388` |
+| [47542249421](https://github.com/thomasT-maker/demo-estudia/actions/runs/47542249421) | `f93b77b` (validación arreglada) | ✅ 24 de 24 | ✅ desplegó | `f93b77b` |
 
-Con la validación rota (`return [];` en `api/src/validar.js`), el pipeline no desplegó y la versión buena siguió en línea: un `POST /api/registros` vacío a la API siguió respondiendo **HTTP 400** con los 7 campos obligatorios.
+Con la validación rota (`return [];` en `api/src/validar.js`), el pipeline no desplegó y la versión buena siguió en línea: un `POST /api/registros` vacío a la API siguió respondiendo **HTTP 400** con los 7 campos obligatorios. Al devolver `return errores;`, las pruebas volvieron a 24 de 24, Render desplegó `f93b77b` y la API sigue rechazando el registro vacío con 400.
+
+Desde ahora, cada push a `main` pasa por las pruebas antes de llegar a Render, incluidos los cambios de documentación.
 
 Antes de llegar a verde, Actions no mostraba nada porque el archivo se llamaba `ci.ym` (sin la `l`). Ver el incidente I-4 en la [bitácora](docs/BITACORA.md#i-4--actions-no-mostraba-nada).
 
