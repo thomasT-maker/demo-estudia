@@ -1,53 +1,125 @@
-# Startup en 3 horas · Plantilla
+# EventosYa
 
-Plantilla del taller **«Cero servidores, cero excusas»** del curso Estud-IA · Arquitectura en la nube, nivel intermedio.
+Reservas de eventos especiales para un restaurante: fecha, decoración y menú en un solo lugar.
 
-Una app completa en tres plataformas administradas: la página en **Vercel**, la API en **Render** y la base de datos en **Supabase**, con pruebas y despliegue automático en **GitHub Actions**.
+Hoy el restaurante agenda cumpleaños, cenas y eventos corporativos por WhatsApp, y se le cruzan los horarios, la decoración y el menú. EventosYa reemplaza ese chat con un formulario: el cliente reserva y el sistema no deja que dos eventos queden a la misma hora.
 
-```
-Navegador ──HTTPS──▶ Vercel (web/) ──JSON──▶ Render (api/) ──SQL──▶ Supabase (db/)
-                         ▲                        ▲
-                     cada push          solo si pasan las pruebas
-                         └──────── GitHub ────────┘
-```
+Este proyecto es una **variante nueva (`eventos`)** de la plantilla [`dlemusg/startup-3h-plantilla`](https://github.com/dlemusg/startup-3h-plantilla) del *Taller Startup en 3 horas*. No es una app aparte: usa la API, la web, la base de datos y el CI de la plantilla, y solo agrega la definición del negocio.
 
-## Cuatro ideas en una sola plantilla
+## Qué hace
 
-La variable de entorno `VARIANTE` (en Render) decide qué app eres:
+Una sola acción, como pide la guía (Misión 0): **reservar un evento**.
 
-| `VARIANTE` | App | Tabla | Archivo SQL |
-|---|---|---|---|
-| `agendaya` | Reservas para un negocio local | `reservas` | `db/agendaya.sql` |
-| `antojo` | Pedidos de un emprendimiento de comida | `pedidos` | `db/antojo.sql` |
-| `parcero` | Tutorías entre estudiantes | `tutorias` | `db/parcero.sql` |
-| `huellitas` | Mascotas en adopción | `mascotas` | `db/huellitas.sql` |
+| Campo | Tipo | Regla |
+|---|---|---|
+| Nombre del cliente | texto | obligatorio |
+| Teléfono o WhatsApp | texto | obligatorio |
+| Fecha del evento | fecha (`AAAA-MM-DD`) | obligatorio |
+| Hora | opción | 12:00, 13:00, 18:00, 19:00 o 20:00 |
+| Número de personas | número | entre 1 y 80 |
+| Plan de decoración | opción | Básico, Romántico, Corporativo o Temático |
+| Platillo | opción | Bandeja paisa, Lomo al trapo, Pasta o Menú vegetariano |
+| Nota para el restaurante | párrafo | opcional |
 
-El frontend no sabe cuál eres: le pregunta a la API en `/api/meta` y arma el formulario con esa respuesta.
+Reglas del negocio:
 
-## Carpetas
+- **No puede haber dos eventos el mismo día a la misma hora.** Lo garantiza la base de datos con `unique (fecha, hora)`. Si pasa, la API responde 409 con el mensaje *"Ya hay un evento ese día a esa hora. Elige otro horario."*
+- **Entre 1 y 80 personas por evento.** Lo revisan `validar.js` en la API y un `CHECK` en la base de datos.
+- Hora, decoración y platillo son listas cerradas: no se acepta texto libre.
 
-| Carpeta | Qué es | Dónde se despliega | Configuración |
-|---|---|---|---|
-| `db/` | Un SQL por variante: tabla, regla del negocio, RLS y datos de ejemplo | Supabase → SQL Editor | — |
-| `api/` | Node.js + Express. Rutas `/salud`, `/api/meta`, `/api/registros` | Render · Root Directory `api` | `VARIANTE`, `DATABASE_URL`, `CORS_ORIGIN` |
-| `web/` | HTML, CSS y JavaScript sin frameworks | Vercel · Root Directory `web` | `API_URL` |
-| `mision-4/` | Workflow de GitHub Actions con 5 espacios por completar | `.github/workflows/ci.yml` | Secreto `RENDER_DEPLOY_HOOK` |
+## Avance del taller
 
-## Probar en tu computador (opcional)
+| Misión | Estado | Evidencia |
+|---|---|---|
+| 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
+| 2 · API (Render) | Pendiente | |
+| 3 · Web (Vercel) | Pendiente | |
+| 4 · CI (GitHub Actions) | Pendiente | |
 
-En el taller no hace falta: todo se hace desde el navegador.
+### Misión 1 · Base de datos
+
+- [x] Creamos el proyecto en Supabase: `https://zyzptzbxramyikrskkhg.supabase.co` (región West US, Oregon).
+- [x] Corrimos el SQL de nuestra variante (`db/eventos.sql`) en el SQL Editor.
+- [x] Vemos nuestra tabla `eventos` con sus filas de ejemplo.
+- [x] Tenemos la `DATABASE_URL` del Session pooler. No se publica aquí: lleva la contraseña de la base y solo va en Render.
+
+Nota: la guía pide 3 filas de ejemplo; nosotros cargamos **20** (clientes, fechas, horas y platillos variados) para tener una lista más realista en la Misión 3.
+
+![Tabla eventos en Supabase con 20 filas](docs/evidencias/mision-1-supabase.png)
+
+## Arquitectura
+
+La de la plantilla, sin cambios:
+
+| Pieza | Dónde corre | Qué hace |
+|---|---|---|
+| `web/` | Vercel | Formulario y lista. Se arma solo a partir de `/api/meta` |
+| `api/` | Render | Express con `/salud`, `/api/meta` y `/api/registros` |
+| `db/` | Supabase (PostgreSQL) | Tabla `eventos` |
+| `.github/workflows/ci.yml` | GitHub Actions | Corre las pruebas y, si pasan, despliega |
+
+La API se conecta a la base con `pg` y `DATABASE_URL` (Session pooler), según el ADR-002 de la plantilla. No se usa `supabase-js` ni la `SERVICE_ROLE_KEY`.
+
+## Archivos de este repo
+
+Los archivos están en la raíz por ahora. Así se ubican dentro de la plantilla:
+
+| Archivo aquí | Va en la plantilla | Cambio |
+|---|---|---|
+| `eventos.js` | `api/src/variantes/eventos.js` | Nuevo: la variante EventosYa |
+| `index.js` | `api/src/variantes/index.js` | Una línea: `eventos: require("./eventos"),`. AgendaYa sigue como predeterminada |
+| `validar.test.js` | `api/test/validar.test.js` | Prueba nueva: "EventosYa: no acepta 0 ni 81 personas" |
+| — | `db/eventos.sql` | Nuevo: tabla `eventos` con `CHECK`, `unique (fecha, hora)`, RLS sin políticas y 3 filas de ejemplo. **Aún no está en este repo** |
+
+## Cómo seguir la guía con esta variante
+
+Sigue la *Guía del estudiante* con estos cambios:
+
+| Misión | Qué cambia |
+|---|---|
+| 0 · Paso 2 | La variante es `eventos`. Anótala en la hoja de datos |
+| 1 · Paso 2 | Corre `db/eventos.sql` en vez de `agendaya.sql`. En **Table Editor** busca la tabla `eventos` |
+| 2 · Paso 3 | En Render, `VARIANTE` = `eventos` |
+| 3 | Sin cambios. Si eliges una fecha y hora ocupadas, sale *"Ya hay un evento ese día a esa hora"*: es lo esperado |
+| 4 · Paso 5 | Espera `# pass 24` y `# fail 0` (la guía dice 20, ver abajo) |
+| 4 · Paso 6 | Igual: si rompes `return errores;` en `validar.js`, fallan las pruebas y se bloquea el despliegue |
+
+### Variables de entorno
+
+| Dónde | Variable | Valor |
+|---|---|---|
+| Render | `VARIANTE` | `eventos` |
+| Render | `DATABASE_URL` | Cadena del Session pooler de Supabase |
+| Render | `CORS_ORIGIN` | URL del sitio en Vercel |
+| Vercel | `API_URL` | URL de la API en Render |
+
+## Pruebas
 
 ```bash
 cd api
-npm ci
-npm test                                   # 20 pruebas, sin base de datos
-VARIANTE=antojo DATABASE_URL="postgresql://…" npm start
+npm test
 ```
 
-```bash
-cd web
-API_URL=http://localhost:3000 npm run build   # genera dist/
-npx serve dist
-```
+Resultado esperado: `# tests 24 · # pass 24 · # fail 0`.
 
-La guía paso a paso del taller la entrega el profesor.
+La guía dice 20 porque cuenta solo las 4 variantes originales. EventosYa suma 3 pruebas automáticas (acepta un registro completo, rechaza uno vacío, rechaza una opción que no existe) y 1 propia (no acepta 0 ni 81 personas).
+
+`db/eventos.sql` se probó en PostgreSQL 16: crea la tabla y rechaza un segundo evento con la misma fecha y hora (restricción `eventos_horario_unico`).
+
+## Seguridad
+
+- **RLS activado** en la tabla `eventos`, sin políticas. Así nadie con la llave pública (anon) de Supabase puede leerla ni escribirla; solo la API, con `DATABASE_URL`.
+- `DATABASE_URL` vive solo en Render, nunca en el frontend ni en el repo.
+- CORS restringido con `CORS_ORIGIN`, no abierto a todos.
+- Las consultas usan parámetros (`$1, $2…`), nunca texto concatenado.
+
+## Fase 2 (después del taller): costo, abonos y saldo
+
+No cabe en la plantilla, que maneja una tabla y un solo POST. Queda para después:
+
+- Tabla `abonos` (monto mayor que 0, método de pago Transferencia, Efectivo o Tarjeta) y columna `costo_total` en `eventos`.
+- Vista `vista_eventos_admin` con `security_invoker = on`, que calcula total abonado y saldo pendiente sin saltarse RLS.
+- Rutas `GET` y `POST /api/eventos/:id/abonos`, protegidas con un `ADMIN_TOKEN`. El abono no puede superar el saldo, y la revisión y el insert van en la misma transacción.
+- Pruebas para abono válido, abono que supera el saldo y evento inexistente (404).
+
+Una advertencia: después de crear `abonos` y la vista, no vuelvas a correr `db/eventos.sql`. Su `drop table` falla porque esos objetos dependen de `eventos`.
