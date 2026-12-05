@@ -33,7 +33,7 @@ Reglas del negocio:
 |---|---|---|
 | 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
 | 2 · API (Render) | ✓ Lista | [Ver abajo](#misión-2--api) |
-| 3 · Web (Vercel) | En curso: falta cerrar CORS | [Ver abajo](#misión-3--web) |
+| 3 · Web (Vercel) | En curso: falta probar la regla contra cruces | [Ver abajo](#misión-3--web) |
 | 4 · CI (GitHub Actions) | Pendiente | |
 
 ### Misión 1 · Base de datos
@@ -79,7 +79,7 @@ Respuesta de [`/salud`](https://demo-estudia.onrender.com/salud):
 - [x] La web habla con la API y la API con la base: los tres indicadores (Frontend · Vercel → API · Render → Base de datos · Supabase) están en verde.
 - [x] El formulario se arma solo desde `/api/meta`: aparecen los campos de EventosYa con sus listas cerradas.
 - [x] Se puede reservar desde el celular: la web responde *"¡Listo! Quedó guardado en la base de datos."* y el evento nuevo aparece en **Próximos eventos**.
-- [ ] Cerrar CORS: poner `CORS_ORIGIN` = `https://demo-estudia.vercel.app` en Render y comprobar que `/salud` ya no dice "abierto a cualquier origen".
+- [x] CORS cerrado: `CORS_ORIGIN` = `https://demo-estudia.vercel.app` en Render. Ver la evidencia más abajo.
 - [ ] Probar la regla contra cruces: reservar una fecha y hora ocupadas debe mostrar *"Ya hay un evento ese día a esa hora"*.
 
 ![La web de EventosYa en Vercel, con los tres indicadores en verde](docs/evidencias/mision-3-vercel-web.png)
@@ -87,6 +87,31 @@ Respuesta de [`/salud`](https://demo-estudia.onrender.com/salud):
 Reserva hecha desde el celular:
 
 <img src="docs/evidencias/mision-3-vercel-movil-reserva.png" alt="Reserva guardada desde el celular" width="320">
+
+#### CORS cerrado
+
+Variable `CORS_ORIGIN` en Render (los valores de `DATABASE_URL` y `VARIANTE` van ocultos):
+
+![CORS_ORIGIN en Render](docs/evidencias/mision-3-render-cors-origin.png)
+
+Después de guardar y redesplegar (versión `c9ebc76`), `/salud` responde:
+
+```json
+{
+  "estado": "ok",
+  "variante": "eventos",
+  "version": "c9ebc76",
+  "baseDeDatos": "conectada",
+  "cors": ["https://demo-estudia.vercel.app"]
+}
+```
+
+Comprobación con `curl` sobre `/api/meta`:
+
+| Origen de la petición | Encabezado `access-control-allow-origin` | Resultado en el navegador |
+|---|---|---|
+| `https://demo-estudia.vercel.app` | `https://demo-estudia.vercel.app` | Permitido |
+| `https://ejemplo-malo.com` | (no aparece) | Bloqueado |
 
 ## Arquitectura
 
