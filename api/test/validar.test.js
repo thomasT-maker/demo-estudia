@@ -42,6 +42,12 @@ test("Antojo: no acepta 0 ni 21 unidades", () => {
   assert.strictEqual(validar(variantes.antojo, { ...base, cantidad: 21 }).length, 1);
 });
 
+test("EventosYa: no acepta 0 ni 81 personas", () => {
+  const base = registroValido(variantes.eventos);
+  assert.strictEqual(validar(variantes.eventos, { ...base, personas: 0 }).length, 1);
+  assert.strictEqual(validar(variantes.eventos, { ...base, personas: 81 }).length, 1);
+});
+
 test("AgendaYa: la fecha debe venir como AAAA-MM-DD", () => {
   const base = registroValido(variantes.agendaya);
   assert.strictEqual(validar(variantes.agendaya, { ...base, fecha: "24/12/2026" }).length, 1);

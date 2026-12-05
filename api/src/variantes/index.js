@@ -9,6 +9,7 @@ const variantes = {
   antojo: require("./antojo"),
   parcero: require("./parcero"),
   huellitas: require("./huellitas"),
+  eventos: require("./eventos"),
 };
 
 const PREDETERMINADA = "agendaya";
