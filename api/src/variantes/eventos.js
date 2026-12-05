@@ -25,6 +25,5 @@ module.exports = {
     { nombre: "platillo", etiqueta: "Platillo", tipo: "opcion", requerido: true, opciones: ["Bandeja paisa", "Lomo al trapo", "Pasta", "Menú vegetariano"] },
     { nombre: "nota", etiqueta: "Nota para el restaurante", tipo: "parrafo", requerido: false },
   ],
-  // Si la base de datos rechaza un duplicado (ver db/eventos.sql), la API responde este mensaje
   mensajeDuplicado: "Ya hay un evento ese día a esa hora. Elige otro horario.",
 };
