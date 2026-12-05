@@ -69,6 +69,64 @@ Fecha: 5 de diciembre de 2026. Las horas son de Colombia (UTC−5).
    - `/salud` mostró `"version":"f93b77b"`, `"baseDeDatos":"conectada"` y CORS cerrado a Vercel.
    - Un `POST /api/registros` vacío responde **HTTP 400**: la validación funciona en línea.
 
+## Capturas
+
+Todas están en [`docs/evidencias/`](evidencias/).
+
+### Misión 1 · Supabase
+
+Tabla `eventos` con las 20 filas de ejemplo:
+
+![Tabla eventos en Supabase](evidencias/mision-1-supabase.png)
+
+### Misión 2 · Render
+
+`/salud` con la base de datos conectada:
+
+![/salud en Render](evidencias/mision-2-render-salud.png)
+
+`/api/registros` con los eventos de Supabase:
+
+![/api/registros en Render](evidencias/mision-2-render-registros.png)
+
+### Misión 3 · Vercel y CORS
+
+La web con las tres luces en verde:
+
+![La web de EventosYa en Vercel](evidencias/mision-3-vercel-web.png)
+
+Reserva hecha desde el celular, y aviso de horario ocupado (regla contra cruces):
+
+<img src="evidencias/mision-3-vercel-movil-reserva.png" alt="Reserva desde el celular" width="300"> <img src="evidencias/mision-3-vercel-cruce.png" alt="Aviso de horario ocupado" width="300">
+
+`CORS_ORIGIN` en Render y `/salud` con CORS cerrado:
+
+![CORS_ORIGIN en Render](evidencias/mision-3-render-cors-origin.png)
+
+![/salud con CORS restringido](evidencias/mision-3-render-salud-cors.png)
+
+### Misión 4 · GitHub Actions
+
+Pipeline en verde, con pruebas y despliegue (`69a8388`):
+
+![Pipeline en verde](evidencias/mision-4-actions-verde.png)
+
+Validación rota a propósito: las pruebas fallan y **Desplegar en Render** se salta (`6d82170`):
+
+![Pipeline en rojo, despliegue skipped](evidencias/mision-4-actions-rota.png)
+
+Arreglada: vuelve a verde y despliega (`f93b77b`):
+
+![Pipeline arreglado en verde](evidencias/mision-4-actions-arreglada.png)
+
+Historial completo de ejecuciones:
+
+![Historial en Actions](evidencias/mision-4-actions-historial.png)
+
+`/salud` después de la ejecución #6 (`cd4c5b1`):
+
+![/salud final](evidencias/mision-4-render-salud-final.png)
+
 ## Incidentes: lo que se rompió y cómo lo arreglamos
 
 ### I-1 · El repo no tenía la plantilla

@@ -146,10 +146,35 @@ Flujo: **push → pruebas → solo si pasan, GitHub llama el deploy hook → Ren
 | [47541790829](https://github.com/thomasT-maker/demo-estudia/actions/runs/47541790829) | `6d82170` (validación rota a propósito) | ❌ 9 pasan, 15 fallan | ⚪ skipped | sigue en `69a8388` |
 | [47542022497](https://github.com/thomasT-maker/demo-estudia/actions/runs/47542022497) | `1d11002` (solo docs, con la validación aún rota) | ❌ 9 pasan, 15 fallan | ⚪ skipped | sigue en `69a8388` |
 | [47542249421](https://github.com/thomasT-maker/demo-estudia/actions/runs/47542249421) | `f93b77b` (validación arreglada) | ✅ 24 de 24 | ✅ desplegó | `f93b77b` |
+| #6 | `cd4c5b1` (docs con la validación ya arreglada) | ✅ 24 de 24 | ✅ desplegó | `cd4c5b1` |
 
 Con la validación rota (`return [];` en `api/src/validar.js`), el pipeline no desplegó y la versión buena siguió en línea: un `POST /api/registros` vacío a la API siguió respondiendo **HTTP 400** con los 7 campos obligatorios. Al devolver `return errores;`, las pruebas volvieron a 24 de 24, Render desplegó `f93b77b` y la API sigue rechazando el registro vacío con 400.
 
 Desde ahora, cada push a `main` pasa por las pruebas antes de llegar a Render, incluidos los cambios de documentación.
+
+#### Pipeline en verde: pruebas y despliegue
+
+![Ejecución en verde: Pruebas de la API y Desplegar en Render](docs/evidencias/mision-4-actions-verde.png)
+
+#### Validación rota: las pruebas fallan y el despliegue se salta
+
+![Ejecución en rojo: Pruebas de la API falla y Desplegar en Render queda skipped](docs/evidencias/mision-4-actions-rota.png)
+
+#### Arreglada: vuelve a verde y despliega
+
+![Ejecución en verde después del arreglo](docs/evidencias/mision-4-actions-arreglada.png)
+
+#### Historial de ejecuciones
+
+Verde → rojo → rojo → verde: los dos rojos no llegaron a Render.
+
+![Historial de ejecuciones en la pestaña Actions](docs/evidencias/mision-4-actions-historial.png)
+
+#### Versión en línea
+
+Después de la ejecución #6, `/salud` mostró `cd4c5b1`, el mismo commit que desplegó el pipeline. Cada push nuevo que pase las pruebas cambia este valor:
+
+![/salud con la versión cd4c5b1](docs/evidencias/mision-4-render-salud-final.png)
 
 Antes de llegar a verde, Actions no mostraba nada porque el archivo se llamaba `ci.ym` (sin la `l`). Ver el incidente I-4 en la [bitácora](docs/BITACORA.md#i-4--actions-no-mostraba-nada).
 
