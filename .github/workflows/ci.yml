@@ -12,7 +12,7 @@ name: Pruebas y despliegue
 
 on:
   push:
-    branches: main               # 1. ¿Cómo se llama tu rama principal? (míralo arriba a la izquierda en GitHub)
+    branches: [ main ]              # 1. ¿Cómo se llama tu rama principal? (míralo arriba a la izquierda en GitHub)
   workflow_dispatch:                  # botón "Run workflow" en la pestaña Actions
 
 permissions:
