@@ -33,7 +33,7 @@ Reglas del negocio:
 |---|---|---|
 | 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
 | 2 · API (Render) | ✓ Lista | [Ver abajo](#misión-2--api) |
-| 3 · Web (Vercel) | Pendiente | |
+| 3 · Web (Vercel) | ✓ Lista | [Ver abajo](#misión-3--web) |
 | 4 · CI (GitHub Actions) | Pendiente | |
 
 ### Misión 1 · Base de datos
@@ -72,6 +72,54 @@ Respuesta de [`/salud`](https://demo-estudia.onrender.com/salud):
 - [x] La API lee los eventos de Supabase: [`/api/registros`](https://demo-estudia.onrender.com/api/registros) devuelve las filas de la tabla `eventos` con todos sus campos (cliente, teléfono, fecha, hora, personas, decoración, platillo y nota).
 
 ![Respuesta de /api/registros en Render](docs/evidencias/mision-2-render-registros.png)
+
+### Misión 3 · Web
+
+- [x] La web está publicada en Vercel: <https://demo-estudia.vercel.app>.
+- [x] La web habla con la API y la API con la base: los tres indicadores (Frontend · Vercel → API · Render → Base de datos · Supabase) están en verde.
+- [x] El formulario se arma solo desde `/api/meta`: aparecen los campos de EventosYa con sus listas cerradas.
+- [x] Se puede reservar desde el celular: la web responde *"¡Listo! Quedó guardado en la base de datos."* y el evento nuevo aparece en **Próximos eventos**.
+- [x] CORS cerrado: `CORS_ORIGIN` = `https://demo-estudia.vercel.app` en Render. Ver la evidencia más abajo.
+- [x] La regla contra cruces funciona: al reservar una fecha y hora ocupadas (31/12/2026, 18:00), la web muestra *"Ya hay un evento ese día a esa hora. Elige otro horario."* y no guarda el evento.
+
+![La web de EventosYa en Vercel, con los tres indicadores en verde](docs/evidencias/mision-3-vercel-web.png)
+
+Reserva hecha desde el celular:
+
+<img src="docs/evidencias/mision-3-vercel-movil-reserva.png" alt="Reserva guardada desde el celular" width="320">
+
+#### CORS cerrado
+
+Variable `CORS_ORIGIN` en Render (los valores de `DATABASE_URL` y `VARIANTE` van ocultos):
+
+![CORS_ORIGIN en Render](docs/evidencias/mision-3-render-cors-origin.png)
+
+Después de guardar y redesplegar (versión `c9ebc76`), `/salud` responde:
+
+```json
+{
+  "estado": "ok",
+  "variante": "eventos",
+  "version": "c9ebc76",
+  "baseDeDatos": "conectada",
+  "cors": ["https://demo-estudia.vercel.app"]
+}
+```
+
+![/salud con CORS restringido a Vercel](docs/evidencias/mision-3-render-salud-cors.png)
+
+Comprobación con `curl` sobre `/api/meta`:
+
+| Origen de la petición | Encabezado `access-control-allow-origin` | Resultado en el navegador |
+|---|---|---|
+| `https://demo-estudia.vercel.app` | `https://demo-estudia.vercel.app` | Permitido |
+| `https://ejemplo-malo.com` | (no aparece) | Bloqueado |
+
+#### Regla contra cruces
+
+La base de datos rechaza el segundo evento por `unique (fecha, hora)` y la API devuelve el mensaje de la variante:
+
+<img src="docs/evidencias/mision-3-vercel-cruce.png" alt="Aviso de horario ocupado al reservar" width="320">
 
 ## Arquitectura
 
