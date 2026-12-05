@@ -62,14 +62,14 @@ La API se conecta a la base con `pg` y `DATABASE_URL` (Session pooler), según e
 
 ## Archivos de este repo
 
-Los archivos están en la raíz por ahora. Así se ubican dentro de la plantilla:
+El repo tiene la plantilla completa (`api/`, `web/`, `db/`, `mision-4/`). La variante EventosYa solo agrega o cambia estos archivos:
 
-| Archivo aquí | Va en la plantilla | Cambio |
-|---|---|---|
-| `eventos.js` | `api/src/variantes/eventos.js` | Nuevo: la variante EventosYa |
-| `index.js` | `api/src/variantes/index.js` | Una línea: `eventos: require("./eventos"),`. AgendaYa sigue como predeterminada |
-| `validar.test.js` | `api/test/validar.test.js` | Prueba nueva: "EventosYa: no acepta 0 ni 81 personas" |
-| — | `db/eventos.sql` | Nuevo: tabla `eventos` con `CHECK`, `unique (fecha, hora)`, RLS sin políticas y 3 filas de ejemplo. **Aún no está en este repo** |
+| Archivo | Cambio |
+|---|---|
+| `api/src/variantes/eventos.js` | Nuevo: la variante EventosYa |
+| `api/src/variantes/index.js` | Una línea: `eventos: require("./eventos"),`. AgendaYa sigue como predeterminada |
+| `api/test/validar.test.js` | Prueba nueva: "EventosYa: no acepta 0 ni 81 personas" |
+| `db/eventos.sql` | Nuevo: tabla `eventos` con `CHECK`, `unique (fecha, hora)`, RLS sin políticas y 3 filas de ejemplo |
 
 ## Cómo seguir la guía con esta variante
 
@@ -79,6 +79,7 @@ Sigue la *Guía del estudiante* con estos cambios:
 |---|---|
 | 0 · Paso 2 | La variante es `eventos`. Anótala en la hoja de datos |
 | 1 · Paso 2 | Corre `db/eventos.sql` en vez de `agendaya.sql`. En **Table Editor** busca la tabla `eventos` |
+| 2 · Paso 2 | **Region** = `Oregon (US West)`, no Virginia: nuestro Supabase está en West US (Oregon) y la API debe quedar cerca |
 | 2 · Paso 3 | En Render, `VARIANTE` = `eventos` |
 | 3 | Sin cambios. Si eliges una fecha y hora ocupadas, sale *"Ya hay un evento ese día a esa hora"*: es lo esperado |
 | 4 · Paso 5 | Espera `# pass 24` y `# fail 0` (la guía dice 20, ver abajo) |
@@ -104,7 +105,7 @@ Resultado esperado: `# tests 24 · # pass 24 · # fail 0`.
 
 La guía dice 20 porque cuenta solo las 4 variantes originales. EventosYa suma 3 pruebas automáticas (acepta un registro completo, rechaza uno vacío, rechaza una opción que no existe) y 1 propia (no acepta 0 ni 81 personas).
 
-`db/eventos.sql` se probó en PostgreSQL 16: crea la tabla y rechaza un segundo evento con la misma fecha y hora (restricción `eventos_horario_unico`).
+`db/eventos.sql` se probó en PostgreSQL 16 y 18: crea la tabla, rechaza un segundo evento con la misma fecha y hora (restricción `eventos_horario_unico`), rechaza 81 personas y una decoración que no está en la lista, y se puede correr dos veces seguidas.
 
 ## Seguridad
 
