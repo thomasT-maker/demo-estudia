@@ -69,6 +69,10 @@ Respuesta de [`/salud`](https://demo-estudia.onrender.com/salud):
 
 ![Respuesta de /salud en Render](docs/evidencias/mision-2-render-salud.png)
 
+- [x] La API lee los eventos de Supabase: [`/api/registros`](https://demo-estudia.onrender.com/api/registros) devuelve las filas de la tabla `eventos` con todos sus campos (cliente, teléfono, fecha, hora, personas, decoración, platillo y nota).
+
+![Respuesta de /api/registros en Render](docs/evidencias/mision-2-render-registros.png)
+
 ## Arquitectura
 
 La de la plantilla, sin cambios:
