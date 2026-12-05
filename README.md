@@ -27,6 +27,15 @@ Reglas del negocio:
 - **Entre 1 y 80 personas por evento.** Lo revisan `validar.js` en la API y un `CHECK` en la base de datos.
 - Hora, decoración y platillo son listas cerradas: no se acepta texto libre.
 
+## Enlaces
+
+| | |
+|---|---|
+| Web | <https://demo-estudia.vercel.app> |
+| API | <https://demo-estudia.onrender.com/salud> |
+| Pipeline | <https://github.com/thomasT-maker/demo-estudia/actions> |
+| Bitácora (paso a paso y problemas que resolvimos) | [docs/BITACORA.md](docs/BITACORA.md) |
+
 ## Avance del taller
 
 | Misión | Estado | Evidencia |
@@ -34,7 +43,7 @@ Reglas del negocio:
 | 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
 | 2 · API (Render) | ✓ Lista | [Ver abajo](#misión-2--api) |
 | 3 · Web (Vercel) | ✓ Lista | [Ver abajo](#misión-3--web) |
-| 4 · CI (GitHub Actions) | Pendiente | |
+| 4 · CI (GitHub Actions) | En curso (4 de 5): falta arreglar y volver a verde | [Ver abajo](#misión-4--ci) |
 
 ### Misión 1 · Base de datos
 
@@ -121,6 +130,25 @@ La base de datos rechaza el segundo evento por `unique (fecha, hora)` y la API d
 
 <img src="docs/evidencias/mision-3-vercel-cruce.png" alt="Aviso de horario ocupado al reservar" width="320">
 
+### Misión 4 · CI
+
+Flujo: **push → pruebas → solo si pasan, GitHub llama el deploy hook → Render despliega**.
+
+- [x] Guardamos el deploy hook de Render como secreto `RENDER_DEPLOY_HOOK` en GitHub.
+- [x] Apagamos Auto-Deploy en Render.
+- [x] Nuestro pipeline quedó en verde y desplegó.
+- [x] Rompimos la app y el pipeline frenó el despliegue.
+- [ ] La arreglamos y volvió a verde.
+
+| Ejecución | Commit | Pruebas de la API | Desplegar en Render | `/salud` → `version` |
+|---|---|---|---|---|
+| [47541372972](https://github.com/thomasT-maker/demo-estudia/actions/runs/47541372972) | `69a8388` | ✅ 24 de 24 | ✅ desplegó | `69a8388` |
+| [47541790829](https://github.com/thomasT-maker/demo-estudia/actions/runs/47541790829) | `6d82170` (validación rota a propósito) | ❌ 9 pasan, 15 fallan | ⚪ skipped | sigue en `69a8388` |
+
+Con la validación rota (`return [];` en `api/src/validar.js`), el pipeline no desplegó y la versión buena siguió en línea: un `POST /api/registros` vacío a la API siguió respondiendo **HTTP 400** con los 7 campos obligatorios.
+
+Antes de llegar a verde, Actions no mostraba nada porque el archivo se llamaba `ci.ym` (sin la `l`). Ver el incidente I-4 en la [bitácora](docs/BITACORA.md#i-4--actions-no-mostraba-nada).
+
 ## Arquitectura
 
 La de la plantilla, sin cambios:
@@ -130,7 +158,7 @@ La de la plantilla, sin cambios:
 | `web/` | Vercel | Formulario y lista. Se arma solo a partir de `/api/meta` |
 | `api/` | Render | Express con `/salud`, `/api/meta` y `/api/registros` |
 | `db/` | Supabase (PostgreSQL) | Tabla `eventos` |
-| `.github/workflows/ci.yml` | GitHub Actions | Corre las pruebas y, si pasan, despliega |
+| `.github/workflows/ci.yml` | GitHub Actions | Corre las pruebas y, si pasan, despliega. `mision-4/ci.yml` queda como la plantilla con espacios en blanco |
 
 La API se conecta a la base con `pg` y `DATABASE_URL` (Session pooler), según el ADR-002 de la plantilla. No se usa `supabase-js` ni la `SERVICE_ROLE_KEY`.
 
@@ -156,8 +184,9 @@ Sigue la *Guía del estudiante* con estos cambios:
 | 2 · Paso 2 | **Region** = `Oregon (US West)`, no Virginia: nuestro Supabase está en West US (Oregon) y la API debe quedar cerca |
 | 2 · Paso 3 | En Render, `VARIANTE` = `eventos` |
 | 3 | Sin cambios. Si eliges una fecha y hora ocupadas, sale *"Ya hay un evento ese día a esa hora"*: es lo esperado |
-| 4 · Paso 5 | Espera `# pass 24` y `# fail 0` (la guía dice 20, ver abajo) |
-| 4 · Paso 6 | Igual: si rompes `return errores;` en `validar.js`, fallan las pruebas y se bloquea el despliegue |
+| 4 · Paso 4 | El archivo debe llamarse exactamente `.github/workflows/ci.yml`. Con otra extensión (por ejemplo `.ym`), Actions no lo ve |
+| 4 · Paso 5 | Espera `pass 24` y `fail 0` (la guía dice 20, ver abajo) |
+| 4 · Paso 6 | Igual: si rompes `return errores;` en `validar.js`, fallan 15 pruebas y se bloquea el despliegue |
 
 ### Variables de entorno
 
@@ -175,7 +204,7 @@ cd api
 npm test
 ```
 
-Resultado esperado: `# tests 24 · # pass 24 · # fail 0`.
+Resultado esperado: `tests 24 · pass 24 · fail 0`.
 
 La guía dice 20 porque cuenta solo las 4 variantes originales. EventosYa suma 3 pruebas automáticas (acepta un registro completo, rechaza uno vacío, rechaza una opción que no existe) y 1 propia (no acepta 0 ni 81 personas).
 
