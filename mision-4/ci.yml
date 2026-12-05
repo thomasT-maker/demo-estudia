@@ -12,7 +12,7 @@ name: Pruebas y despliegue
 
 on:
   push:
-    branches: [ ____ ]                # 1. ¿Cómo se llama tu rama principal? (míralo arriba a la izquierda en GitHub)
+    branches: main                # 1. ¿Cómo se llama tu rama principal? (míralo arriba a la izquierda en GitHub)
   workflow_dispatch:                  # botón "Run workflow" en la pestaña Actions
 
 permissions:
@@ -32,18 +32,18 @@ jobs:
       - name: Instalar Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: "____"        # 2. ¿Qué versión de Node? Usa la 22
+          node-version: "22"        # 2. ¿Qué versión de Node? Usa la 22
 
       - name: Instalar las librerías
         run: npm ci
 
       - name: Correr las pruebas
-        run: ____                     # 3. ¿Qué comando corre las pruebas? (búscalo en api/package.json, en "scripts")
+        run: npm test                     # 3. ¿Qué comando corre las pruebas? (búscalo en api/package.json, en "scripts")
 
   desplegar:
     name: Desplegar en Render
-    needs: ____                       # 4. ¿Qué job tiene que pasar ANTES de desplegar? (escribe su nombre interno)
+    needs: ruebas                       # 4. ¿Qué job tiene que pasar ANTES de desplegar? (escribe su nombre interno)
     runs-on: ubuntu-latest
     steps:
       - name: Avisar a Render que despliegue
-        run: curl --fail --silent --show-error -X POST "${{ secrets.____ }}"   # 5. Nombre del secreto que creaste en GitHub
+        run: curl --fail --silent --show-error -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"   # 5. Nombre del secreto que creaste en GitHub
