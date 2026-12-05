@@ -32,7 +32,7 @@ Reglas del negocio:
 | Misión | Estado | Evidencia |
 |---|---|---|
 | 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
-| 2 · API (Render) | Pendiente | |
+| 2 · API (Render) | ✓ Lista | [Ver abajo](#misión-2--api) |
 | 3 · Web (Vercel) | Pendiente | |
 | 4 · CI (GitHub Actions) | Pendiente | |
 
@@ -46,6 +46,32 @@ Reglas del negocio:
 Nota: la guía pide 3 filas de ejemplo; nosotros cargamos **20** (clientes, fechas, horas y platillos variados) para tener una lista más realista en la Misión 3.
 
 ![Tabla eventos en Supabase con 20 filas](docs/evidencias/mision-1-supabase.png)
+
+### Misión 2 · API
+
+- [x] La API está desplegada en Render: `https://demo-estudia.onrender.com`.
+- [x] `VARIANTE` = `eventos`: `/salud` responde `"variante": "eventos"`.
+- [x] La API se conecta a Supabase con la `DATABASE_URL`: `/salud` responde `"baseDeDatos": "conectada"`.
+
+Respuesta de [`/salud`](https://demo-estudia.onrender.com/salud):
+
+```json
+{
+  "estado": "ok",
+  "variante": "eventos",
+  "version": "e9769d1",
+  "baseDeDatos": "conectada",
+  "cors": "abierto a cualquier origen"
+}
+```
+
+`cors` sale "abierto a cualquier origen" porque todavía no definimos `CORS_ORIGIN`. Se cierra en la Misión 3 (paso 4), cuando ya tengamos la URL de Vercel.
+
+![Respuesta de /salud en Render](docs/evidencias/mision-2-render-salud.png)
+
+- [x] La API lee los eventos de Supabase: [`/api/registros`](https://demo-estudia.onrender.com/api/registros) devuelve las filas de la tabla `eventos` con todos sus campos (cliente, teléfono, fecha, hora, personas, decoración, platillo y nota).
+
+![Respuesta de /api/registros en Render](docs/evidencias/mision-2-render-registros.png)
 
 ## Arquitectura
 
