@@ -1,4 +1,4 @@
-# Misión 4 · Pruebas y despliegue automático
+# Misi Pruebas y despliegue automático
 #
 # QUÉ HACE: cada vez que haces push a la rama principal,
 #   1. GitHub corre las pruebas de la API (job "pruebas")
