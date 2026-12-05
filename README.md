@@ -33,7 +33,7 @@ Reglas del negocio:
 |---|---|---|
 | 1 · Base de datos (Supabase) | ✓ Lista (4 de 4) | [Ver abajo](#misión-1--base-de-datos) |
 | 2 · API (Render) | ✓ Lista | [Ver abajo](#misión-2--api) |
-| 3 · Web (Vercel) | En curso: falta probar la regla contra cruces | [Ver abajo](#misión-3--web) |
+| 3 · Web (Vercel) | ✓ Lista | [Ver abajo](#misión-3--web) |
 | 4 · CI (GitHub Actions) | Pendiente | |
 
 ### Misión 1 · Base de datos
@@ -80,7 +80,7 @@ Respuesta de [`/salud`](https://demo-estudia.onrender.com/salud):
 - [x] El formulario se arma solo desde `/api/meta`: aparecen los campos de EventosYa con sus listas cerradas.
 - [x] Se puede reservar desde el celular: la web responde *"¡Listo! Quedó guardado en la base de datos."* y el evento nuevo aparece en **Próximos eventos**.
 - [x] CORS cerrado: `CORS_ORIGIN` = `https://demo-estudia.vercel.app` en Render. Ver la evidencia más abajo.
-- [ ] Probar la regla contra cruces: reservar una fecha y hora ocupadas debe mostrar *"Ya hay un evento ese día a esa hora"*.
+- [x] La regla contra cruces funciona: al reservar una fecha y hora ocupadas (31/12/2026, 18:00), la web muestra *"Ya hay un evento ese día a esa hora. Elige otro horario."* y no guarda el evento.
 
 ![La web de EventosYa en Vercel, con los tres indicadores en verde](docs/evidencias/mision-3-vercel-web.png)
 
@@ -106,12 +106,20 @@ Después de guardar y redesplegar (versión `c9ebc76`), `/salud` responde:
 }
 ```
 
+![/salud con CORS restringido a Vercel](docs/evidencias/mision-3-render-salud-cors.png)
+
 Comprobación con `curl` sobre `/api/meta`:
 
 | Origen de la petición | Encabezado `access-control-allow-origin` | Resultado en el navegador |
 |---|---|---|
 | `https://demo-estudia.vercel.app` | `https://demo-estudia.vercel.app` | Permitido |
 | `https://ejemplo-malo.com` | (no aparece) | Bloqueado |
+
+#### Regla contra cruces
+
+La base de datos rechaza el segundo evento por `unique (fecha, hora)` y la API devuelve el mensaje de la variante:
+
+<img src="docs/evidencias/mision-3-vercel-cruce.png" alt="Aviso de horario ocupado al reservar" width="320">
 
 ## Arquitectura
 
